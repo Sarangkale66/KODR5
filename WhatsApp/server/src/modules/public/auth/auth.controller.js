@@ -2,9 +2,9 @@ import { app_config } from "../../../constant/app.constant.js";
 import { buildSuccessResponse } from "../../../shared/utils/buildSuccessResponse.js";
 import AuthService from "./auth.service.js";
 import env from "../../../config/env.js"
+
 export default class AuthController {
     constructor() {
-        // has a relation
         this.authService = new AuthService();
     }
 
@@ -20,8 +20,10 @@ export default class AuthController {
 
     async GoogleCallback(req, res) {
         const { accessToken, refreshToken } = await this.authService.CreateUser(req.user);
+
         res.cookie("refreshToken", refreshToken, app_config().cookie.refreshToken);
         res.cookie("accessToken", accessToken, app_config().cookie.accessToken);
+
         res.redirect(env.REDIRECT_URL);
     }
 }

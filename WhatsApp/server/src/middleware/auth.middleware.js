@@ -5,7 +5,7 @@ import UnAuthorize from "../shared/error/unAuthorize.error.js";
 export const AuthMiddleware = (req, res, next) => {
     try {
         const accessToken = req.cookies.accessToken;
-        const payload = jwt.verify(accessToken, env.ACCESS_JWT_SECRET);
+        const payload = jwt.verify(accessToken, env.ACCESS_TOKEN_SECRET);
         req.user = payload;
         next();
     } catch (error) {

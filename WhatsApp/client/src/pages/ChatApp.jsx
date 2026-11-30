@@ -1,7 +1,5 @@
 const ChatApp = () => {
-    return (
-        <></>
-    );
+    return <></>;
 };
 
 export default ChatApp;
