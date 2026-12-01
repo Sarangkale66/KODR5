@@ -27,7 +27,7 @@ axiosInstance.interceptors.response.use(
                 originalRequest._retry = true;
 
                 try {
-                    await axios.get(`${BACKEND_URL}/api/auth/refreshToken`, { withCredentials: true });
+                    await axios.get(`${BACKEND_URL}/auth/refreshToken`, { withCredentials: true });
                     return axiosInstance(originalRequest);
                 } catch (err) {
                     redirectToLogin();
