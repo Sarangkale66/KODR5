@@ -5,6 +5,7 @@ import securityMiddleware from "./middleware/security.middleware.js";
 import notFound from "./middleware/notFound.middleware.js";
 import errorHandlerMiddleware from "./middleware/errorHandler.middleware.js";
 import authRouter from "./modules/public/auth/auth.route.js"
+import chatRouter from "./modules/private/chat/chat.route.js"
 import googleOAuthMiddleware from "./middleware/googleOAuth.middleware.js";
 
 export default function createApp() {
@@ -17,6 +18,7 @@ export default function createApp() {
     googleOAuthMiddleware(app);
 
     app.use("/api/auth", authRouter);
+    app.use("/api/chat", chatRouter);
 
     app.use(notFound);
     app.use(errorHandlerMiddleware);

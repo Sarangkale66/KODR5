@@ -11,4 +11,8 @@ export default class UserRepo {
         return await userModel.findOne({ email }).lean();
     }
 
+    async findById(id) {
+        return await userModel.findById(id).lean();
+    }
+
 }

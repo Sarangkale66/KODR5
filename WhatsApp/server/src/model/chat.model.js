@@ -8,12 +8,12 @@ const chatSchema = new mongoose.Schema(
             enum: ['group', 'user'],
             required: true,
         },
-
-        Id: {
+        // either contains userId and Group Member Ids
+        members: [{
             type: mongoose.Schema.Types.ObjectId,
             required: true,
             refPath: 'type',
-        },
+        }],
 
         initials: {
             type: String,
