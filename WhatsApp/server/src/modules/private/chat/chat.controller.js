@@ -13,6 +13,17 @@ export default class ChatController {
         return buildSuccessResponse(res, "Chats fetched successfully", chats);
     }
 
+    async search(req, res) {
+        const { type, search } = req.query;
+        const results = await this.chatService.searchUsersAndGroups(req.user._id, { type, search });
+        return buildSuccessResponse(res, "Search results fetched successfully", results);
+    }
+
+    async joinGroup(req, res) {
+        const chat = await this.chatService.joinGroupChat(req.params.chatId, req.user._id);
+        return buildSuccessResponse(res, "Joined group successfully", chat);
+    }
+
     async createChat(req, res) {
         const chat = await this.chatService.createChat(req.user._id, req.body);
         return buildSuccessResponse(res, "Chat created successfully", chat, StatusCodes.CREATED);

@@ -2,8 +2,10 @@ import mongoose from "mongoose";
 import Chat from "../model/chat.model.js";
 import Group from "../model/group.model.js";
 import Message from "../model/message.model.js";
+import User from "../model/user.model.js";
 
 const toObjectId = (id) => new mongoose.Types.ObjectId(id);
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export default class ChatRepo {
     /**
@@ -251,5 +253,100 @@ export default class ChatRepo {
             },
             { $set: { read_status: true } }
         );
+    }
+
+    /**
+     * Search all users and groups across MongoDB by name/email.
+     */
+    async searchUsersAndGroups(currentUserId, { type = "all", search = "" } = {}) {
+        const userObjectId = toObjectId(currentUserId);
+        const query = search.trim();
+        const regex = query ? new RegExp(escapeRegex(query), "i") : null;
+
+        const results = [];
+
+        if (type === "all" || type === "user") {
+            const userFilter = { _id: { $ne: userObjectId } };
+            if (regex) {
+                userFilter.$or = [{ name: regex }, { email: regex }];
+            }
+
+            const users = await User.find(userFilter)
+                .select("_id name email")
+                .limit(20)
+                .lean();
+
+            for (const user of users) {
+                const parts = String(user.name || "").trim().split(/\s+/).filter(Boolean);
+                const initials =
+                    parts.length > 1
+                        ? (parts[0][0] + parts[1][0]).toUpperCase()
+                        : (parts[0] || "US").slice(0, 2).toUpperCase();
+
+                results.push({
+                    _id: user._id,
+                    type: "user",
+                    name: user.name,
+                    email: user.email,
+                    initials,
+                });
+            }
+        }
+
+        if (type === "all" || type === "group") {
+            const groupPipeline = [];
+            if (regex) {
+                groupPipeline.push({ $match: { name: regex } });
+            }
+            groupPipeline.push(
+                {
+                    $lookup: {
+                        from: "chats",
+                        let: { groupId: "$_id" },
+                        pipeline: [
+                            {
+                                $match: {
+                                    $expr: {
+                                        $and: [
+                                            { $eq: ["$type", "group"] },
+                                            { $in: ["$$groupId", "$members"] },
+                                        ],
+                                    },
+                                },
+                            },
+                            { $limit: 1 },
+                        ],
+                        as: "chatDoc",
+                    },
+                },
+                { $unwind: "$chatDoc" },
+                {
+                    $project: {
+                        _id: "$chatDoc._id",
+                        groupId: "$_id",
+                        type: { $literal: "group" },
+                        name: 1,
+                        initials: "$chatDoc.initials",
+                        membersCount: {
+                            $max: [{ $subtract: [{ $size: "$chatDoc.members" }, 1] }, 0],
+                        },
+                    },
+                },
+                { $limit: 20 }
+            );
+
+            const groups = await Group.aggregate(groupPipeline);
+            results.push(...groups);
+        }
+
+        return results;
+    }
+
+    async joinGroupChat(chatId, userId) {
+        return await Chat.findOneAndUpdate(
+            { _id: toObjectId(chatId), type: "group" },
+            { $addToSet: { members: toObjectId(userId) } },
+            { returnDocument: "after" }
+        ).lean();
     }
 }

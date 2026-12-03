@@ -28,6 +28,17 @@ export default class ChatService {
         return await this.chatRepo.getUserChats(userId, query);
     }
 
+    async searchUsersAndGroups(userId, query) {
+        return await this.chatRepo.searchUsersAndGroups(userId, query);
+    }
+
+    async joinGroupChat(chatId, userId) {
+        assertObjectId(chatId, "chatId");
+        const chat = await this.chatRepo.joinGroupChat(chatId, userId);
+        if (!chat) throw new NotFound("Group chat not found");
+        return chat;
+    }
+
     async createChat(userId, payload) {
         const { type } = payload;
 

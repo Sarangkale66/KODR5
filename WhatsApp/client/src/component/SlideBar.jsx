@@ -1,91 +1,140 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+    createChat,
+    getChats,
+    joinGroupChat,
+    markChatAsRead,
+    searchUsersAndGroups,
+} from "../api/chat.api.js";
 
-const SAMPLE_CHATS = [
-    {
-        id: 1,
-        type: "user",
-        name: "Aarav Sharma",
-        initials: "AS",
-        lastMessage: "Hey, did you check the latest build?",
-        time: "11:04 AM",
-        unread: 2,
-        online: true,
-    },
-    {
-        id: 2,
-        type: "group",
-        name: "Design & Frontend",
-        initials: "DF",
-        lastSender: "Priya",
-        lastMessage: "Updated the spacing on the login card",
-        time: "10:42 AM",
-        unread: 5,
-        members: 8,
-    },
-    {
-        id: 3,
-        type: "user",
-        name: "Meera Nair",
-        initials: "MN",
-        lastMessage: "Sounds good, let's sync after lunch.",
-        time: "9:15 AM",
-        unread: 0,
-        online: false,
-    },
-    {
-        id: 4,
-        type: "group",
-        name: "Weekend Plan",
-        initials: "WP",
-        lastSender: "Rohan",
-        lastMessage: "Saturday 6 PM works for everyone?",
-        time: "Yesterday",
-        unread: 0,
-        members: 5,
-    },
-    {
-        id: 5,
-        type: "user",
-        name: "Kabir Verma",
-        initials: "KV",
-        lastMessage: "Sent you the notes on email.",
-        time: "Yesterday",
-        unread: 0,
-        online: true,
-    },
-    {
-        id: 6,
-        type: "group",
-        name: "Backend Crew",
-        initials: "BC",
-        lastSender: "Ananya",
-        lastMessage: "OAuth callback is tested and working.",
-        time: "Monday",
-        unread: 1,
-        members: 4,
-    },
-];
+const formatChatTime = (dateString) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return "";
 
-const SlideBar = () => {
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const isYesterday = date.toDateString() === yesterday.toDateString();
+
+    if (isToday) {
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    if (isYesterday) {
+        return "Yesterday";
+    }
+    return date.toLocaleDateString([], { day: "2-digit", month: "short" });
+};
+
+const SlideBar = ({ selectedChat, onSelectChat }) => {
+    const [chats, setChats] = useState([]);
+    const [searchResults, setSearchResults] = useState([]);
     const [activeTab, setActiveTab] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedChatId, setSelectedChatId] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const filteredChats = SAMPLE_CHATS.filter((chat) => {
-        const matchesTab =
-            activeTab === "all" ||
-            (activeTab === "users" && chat.type === "user") ||
-            (activeTab === "groups" && chat.type === "group");
+    const isSearching = searchQuery.trim().length > 0;
 
-        const matchesSearch = chat.name
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase());
+    useEffect(() => {
+        let isCancelled = false;
 
-        return matchesTab && matchesSearch;
-    });
+        const timer = setTimeout(async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                if (isSearching) {
+                    const params = {
+                        type: activeTab,
+                        search: searchQuery.trim(),
+                    };
+                    const res = await searchUsersAndGroups(params);
+                    if (!isCancelled) {
+                        setSearchResults(res.data?.data || []);
+                    }
+                } else {
+                    const params = {};
+                    if (activeTab !== "all") params.type = activeTab;
+                    const res = await getChats(params);
+                    if (!isCancelled) {
+                        setChats(res.data?.data || []);
+                    }
+                }
+            } catch (err) {
+                if (!isCancelled) {
+                    setError(err.response?.data?.message || "Failed to load chats");
+                }
+            } finally {
+                if (!isCancelled) {
+                    setLoading(false);
+                }
+            }
+        }, 250);
+
+        return () => {
+            isCancelled = true;
+            clearTimeout(timer);
+        };
+    }, [activeTab, searchQuery, isSearching]);
+
+    const handleSelectChat = async (chat) => {
+        onSelectChat?.(chat);
+
+        if (chat.unread > 0) {
+            setChats((prev) =>
+                prev.map((item) =>
+                    item._id === chat._id ? { ...item, unread: 0 } : item
+                )
+            );
+            try {
+                await markChatAsRead(chat._id);
+            } catch {
+                // ignore read-status sync error in UI
+            }
+        }
+    };
+
+    const handleSelectSearchResult = async (item) => {
+        try {
+            setError("");
+            if (item.type === "user") {
+                const res = await createChat({
+                    type: "user",
+                    receiverId: item._id,
+                });
+                const createdChat = res.data?.data;
+                if (createdChat?._id) {
+                    onSelectChat?.({
+                        _id: createdChat._id,
+                        type: "user",
+                        name: item.name,
+                        initials: createdChat.initials || item.initials,
+                        membersCount: 2,
+                    });
+                }
+            } else {
+                await joinGroupChat(item._id);
+                onSelectChat?.({
+                    _id: item._id,
+                    type: "group",
+                    name: item.name,
+                    initials: item.initials,
+                    membersCount: item.membersCount,
+                });
+            }
+            setSearchQuery("");
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to open chat");
+        }
+    };
+
+    const listItems = isSearching ? searchResults : chats;
 
     return (
-        <aside className="w-full sm:w-80 md:w-96 h-screen flex flex-col bg-gradient-to-b from-[#2a0e04] via-[#1f0a03] to-[#160702] border-r border-orange-500/20 text-white select-none">
+        <aside className="w-full sm:w-80 md:w-96 h-full flex flex-col bg-gradient-to-b from-[#2a0e04] via-[#1f0a03] to-[#160702] border-r border-orange-500/20 text-white select-none">
             {/* Header */}
             <div className="px-4 py-4 flex items-center justify-between border-b border-orange-500/15">
                 <div className="flex items-center gap-3">
@@ -130,9 +179,19 @@ const SlideBar = () => {
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search chats or groups..."
-                        className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-black/30 border border-orange-500/20 text-white placeholder:text-orange-200/40 focus:outline-none focus:border-orange-400/60 transition-colors"
+                        placeholder="Search users or groups..."
+                        className="w-full pl-9 pr-8 py-2 text-sm rounded-xl bg-black/30 border border-orange-500/20 text-white placeholder:text-orange-200/40 focus:outline-none focus:border-orange-400/60 transition-colors"
                     />
+                    {isSearching && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-2.5 text-xs text-orange-200/60 hover:text-white cursor-pointer"
+                            aria-label="Clear search"
+                        >
+                            ✕
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -140,8 +199,8 @@ const SlideBar = () => {
             <div className="px-3 pb-2 flex items-center gap-1.5">
                 {[
                     { id: "all", label: "All" },
-                    { id: "users", label: "Direct" },
-                    { id: "groups", label: "Groups" },
+                    { id: "user", label: "Direct" },
+                    { id: "group", label: "Groups" },
                 ].map((tab) => {
                     const isActive = activeTab === tab.id;
                     return (
@@ -161,22 +220,67 @@ const SlideBar = () => {
                 })}
             </div>
 
-            {/* Chat List */}
-            <div className="flex-1 overflow-y-auto px-2 py-1 space-y-1">
-                {filteredChats.length === 0 ? (
+            {/* Chat / Search List */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-2 py-1 space-y-1">
+                {loading ? (
                     <p className="text-center text-xs text-orange-200/50 py-8">
-                        No chats found
+                        {isSearching ? "Searching..." : "Loading chats..."}
                     </p>
+                ) : error ? (
+                    <p className="text-center text-xs text-orange-300/80 py-8">
+                        {error}
+                    </p>
+                ) : listItems.length === 0 ? (
+                    <p className="text-center text-xs text-orange-200/50 py-8">
+                        {isSearching ? "No matching users or groups" : "No chats found"}
+                    </p>
+                ) : isSearching ? (
+                    listItems.map((item) => {
+                        const isGroup = item.type === "group";
+                        return (
+                            <button
+                                key={`${item.type}-${item._id}`}
+                                type="button"
+                                onClick={() => handleSelectSearchResult(item)}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left border border-transparent hover:bg-black/25 transition-colors cursor-pointer"
+                            >
+                                <div
+                                    className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-sm font-semibold border ${
+                                        isGroup
+                                            ? "bg-amber-900/40 border-amber-500/30 text-amber-200"
+                                            : "bg-orange-900/50 border-orange-500/30 text-orange-200"
+                                    }`}
+                                >
+                                    {item.initials}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-medium text-white truncate">
+                                            {item.name}
+                                        </span>
+                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-600/20 text-orange-300 border border-orange-500/30 shrink-0">
+                                            {isGroup ? "Group" : "User"}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-orange-200/60 truncate mt-0.5">
+                                        {isGroup
+                                            ? `${item.membersCount || 0} members`
+                                            : item.email}
+                                    </p>
+                                </div>
+                            </button>
+                        );
+                    })
                 ) : (
-                    filteredChats.map((chat) => {
-                        const isSelected = selectedChatId === chat.id;
+                    listItems.map((chat) => {
+                        const isSelected = selectedChat?._id === chat._id;
                         const isGroup = chat.type === "group";
 
                         return (
                             <button
-                                key={chat.id}
+                                key={chat._id}
                                 type="button"
-                                onClick={() => setSelectedChatId(chat.id)}
+                                onClick={() => handleSelectChat(chat)}
                                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                                     isSelected
                                         ? "bg-orange-600/20 border border-orange-500/30"
@@ -210,10 +314,6 @@ const SlideBar = () => {
                                             chat.initials
                                         )}
                                     </div>
-
-                                    {!isGroup && chat.online && (
-                                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#1f0a03]" />
-                                    )}
                                 </div>
 
                                 {/* Chat Info */}
@@ -229,7 +329,7 @@ const SlideBar = () => {
                                                     : "text-orange-200/45"
                                             }`}
                                         >
-                                            {chat.time}
+                                            {formatChatTime(chat.time)}
                                         </span>
                                     </div>
 
@@ -237,7 +337,7 @@ const SlideBar = () => {
                                         <p className="text-xs text-orange-200/60 truncate">
                                             {isGroup && chat.lastSender
                                                 ? `${chat.lastSender}: ${chat.lastMessage}`
-                                                : chat.lastMessage}
+                                                : chat.lastMessage || "No messages yet"}
                                         </p>
 
                                         {chat.unread > 0 && (

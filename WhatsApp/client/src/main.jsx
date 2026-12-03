@@ -29,6 +29,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/app",
+    // parent 
     element: <AppLayout/>,
     children:[{
       index: true,
@@ -40,7 +41,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <QueryClientProvider client={queryClient}>
     <Provider store={store}>
-      <RouterProvider router={router} />,
+      <RouterProvider router={router} />
     </Provider>
   </QueryClientProvider>
 )
