@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerJS: Exchange File</title>
+  <!-- Load PeerJS library -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 20px auto; padding: 0 12px; }
+    input, button { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; }
+    #downloads a { display: block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h3>3. PeerJS File Exchange</h3>
+  <div id="status">Status: Waiting for ID...</div>
+
+  <!-- Step 1: Copy your ID from Tab 1 -->
+  <label>My ID (copy this):</label>
+  <input id="myId" readonly placeholder="Generating ID..." />
+
+  <!-- Step 2: Paste Tab 1's ID into Tab 2 and click Connect -->
+  <input id="peerId" placeholder="Paste other tab's ID here" />
+  <button onclick="connect()">Connect</button>
+
+  <hr />
+
+  <!-- Step 3: Pick & send a file -->
+  <input type="file" id="fileInput" disabled />
+  <button id="sendBtn" onclick="sendFile()" disabled>Send File</button>
+  <div id="downloads"></div>
+
+  <script>
+    // 1. Create a PeerJS instance
+    const peer = new Peer();
+    let conn;
+
+    const statusEl = document.getElementById("status");
+    const myIdEl = document.getElementById("myId");
+    const peerIdEl = document.getElementById("peerId");
+    const fileInput = document.getElementById("fileInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const downloadsEl = document.getElementById("downloads");
+
+    // Show my ID once PeerJS is ready
+    peer.on("open", (id) => {
+      myIdEl.value = id;
+      statusEl.textContent = "Status: Ready to connect";
+    });
+
+    // Tab 1: When Tab 2 connects to us
+    peer.on("connection", (connection) => {
+      setupConnection(connection);
+    });
+
+    // Tab 2: Connect to Tab 1 using its ID
+    function connect() {
+      const otherId = peerIdEl.value.trim();
+      if (!otherId) return;
+      setupConnection(peer.connect(otherId));
+    }
+
+    // Handle connection open & incoming files (runs on both tabs)
+    function setupConnection(connection) {
+      conn = connection;
+
+      conn.on("open", () => {
+        statusEl.textContent = "Status: Connected!";
+        fileInput.disabled = false;
+        sendBtn.disabled = false;
+      });
+
+      // Receive the file and create a download link
+      conn.on("data", (data) => {
+        const blob = new Blob([data.data], { type: data.type });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = data.name;
+        link.textContent = "Download " + data.name;
+        downloadsEl.appendChild(link);
+      });
+    }
+
+    // Send the selected file to the other tab
+    function sendFile() {
+      const file = fileInput.files[0];
+      if (!file || !conn) return;
+      conn.send({ name: file.name, type: file.type, data: file });
+    }
+  </script>
+</body>
+</html>

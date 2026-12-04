@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerJS: Video &amp; Audio Stream</title>
+  <!-- Load PeerJS library -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 20px auto; padding: 0 12px; }
+    input, button { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; }
+    video { width: 48%; background: #000; border: 1px solid #ccc; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h3>2. PeerJS Video &amp; Audio</h3>
+  <div id="status">Status: Starting camera &amp; ID...</div>
+
+  <!-- Step 1: Copy your ID from Tab 1 -->
+  <label>My ID (copy this):</label>
+  <input id="myId" readonly placeholder="Generating ID..." />
+
+  <!-- Step 2: Paste Tab 1's ID into Tab 2 and click Connect -->
+  <input id="peerId" placeholder="Paste other tab's ID here" />
+  <button onclick="connect()">Connect (Start Video/Audio)</button>
+
+  <!-- Local & Remote Video -->
+  <div>
+    <!-- "muted" stops you from hearing your own echo -->
+    <video id="localVideo" autoplay playsinline muted></video>
+    <video id="remoteVideo" autoplay playsinline></video>
+  </div>
+
+  <script>
+    // 1. Create a PeerJS instance
+    const peer = new Peer();
+    let localStream;
+
+    const statusEl = document.getElementById("status");
+    const myIdEl = document.getElementById("myId");
+    const peerIdEl = document.getElementById("peerId");
+    const localVideo = document.getElementById("localVideo");
+    const remoteVideo = document.getElementById("remoteVideo");
+
+    // Turn on camera & mic as soon as the page loads
+    async function startCamera() {
+      if (localStream) return localStream;
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      localVideo.srcObject = localStream;
+      return localStream;
+    }
+    startCamera();
+
+    // Show my ID once PeerJS is ready
+    peer.on("open", (id) => {
+      myIdEl.value = id;
+      statusEl.textContent = "Status: Ready to connect";
+    });
+
+    // Tab 1: Answer automatically when Tab 2 calls
+    peer.on("call", async (call) => {
+      await startCamera();
+      call.answer(localStream); // Send our video/audio back
+      setupCall(call);
+    });
+
+    // Tab 2: Call Tab 1 using its ID
+    async function connect() {
+      const otherId = peerIdEl.value.trim();
+      if (!otherId) return;
+      await startCamera();
+      const call = peer.call(otherId, localStream); // Send our video/audio
+      setupCall(call);
+    }
+
+    // Show the other tab's video/audio when it arrives
+    function setupCall(call) {
+      call.on("stream", (remoteStream) => {
+        remoteVideo.srcObject = remoteStream;
+        statusEl.textContent = "Status: Streaming!";
+      });
+    }
+  </script>
+</body>
+</html>

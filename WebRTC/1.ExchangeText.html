@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerJS: Exchange Text</title>
+  <!-- Load PeerJS library -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 20px auto; padding: 0 12px; }
+    input, button { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; }
+    #messages { border: 1px solid #ccc; min-height: 120px; padding: 8px; margin-top: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h3>1. PeerJS Text Exchange</h3>
+  <div id="status">Status: Waiting for ID...</div>
+
+  <!-- Step 1: Copy your ID from Tab 1 -->
+  <label>My ID (copy this):</label>
+  <input id="myId" readonly placeholder="Generating ID..." />
+
+  <!-- Step 2: Paste Tab 1's ID into Tab 2 and click Connect -->
+  <input id="peerId" placeholder="Paste other tab's ID here" />
+  <button onclick="connect()">Connect</button>
+
+  <hr />
+
+  <!-- Step 3: Send & receive text -->
+  <input id="msgInput" placeholder="Type a message..." disabled />
+  <button id="sendBtn" onclick="sendMessage()" disabled>Send</button>
+  <div id="messages"></div>
+
+  <script>
+    // 1. Create a PeerJS instance (automatically gets a unique ID)
+    const peer = new Peer();
+    let conn;
+
+    const statusEl = document.getElementById("status");
+    const myIdEl = document.getElementById("myId");
+    const peerIdEl = document.getElementById("peerId");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const messagesEl = document.getElementById("messages");
+
+    // Show my ID once PeerJS is ready
+    peer.on("open", (id) => {
+      myIdEl.value = id;
+      statusEl.textContent = "Status: Ready to connect";
+    });
+
+    // Tab 1: When Tab 2 connects to us
+    peer.on("connection", (connection) => {
+      setupConnection(connection);
+    });
+
+    // Tab 2: Connect to Tab 1 using its ID
+    function connect() {
+      const otherId = peerIdEl.value.trim();
+      if (!otherId) return;
+      setupConnection(peer.connect(otherId));
+    }
+
+    // Handle connection open & incoming messages (runs on both tabs)
+    function setupConnection(connection) {
+      conn = connection;
+
+      conn.on("open", () => {
+        statusEl.textContent = "Status: Connected!";
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+      });
+
+      conn.on("data", (data) => {
+        messagesEl.textContent += "Peer: " + data + "\n";
+      });
+    }
+
+    // Send a text message to the other tab
+    function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !conn) return;
+      conn.send(text);
+      messagesEl.textContent += "You: " + text + "\n";
+      msgInput.value = "";
+    }
+  </script>
+</body>
+</html>
