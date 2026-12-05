@@ -6,6 +6,12 @@
 
 In SQL, this is `GROUP BY`.
 
+{
+  "eletronics":19,
+  "usb":80,
+  "tv:89
+}
+
 ---
 
 ## 2. Raw Syntax

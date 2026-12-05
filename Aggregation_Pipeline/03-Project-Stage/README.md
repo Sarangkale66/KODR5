@@ -15,7 +15,7 @@ In SQL, this is similar to `SELECT col1, col2 AS alias`.
 ## 2. Raw Syntax
 
 ```javascript
-db.collection.aggregate([
+db.user.aggregate([
   {
     $project: {
       _id: 0,              // Hide _id (it is shown by default!)
@@ -103,9 +103,9 @@ db.products.aggregate([
 
 ## 4. Practice Exercises
 
-Q1. On `products`, show only `title`, `category`, and `price` (hide `_id`).
-Q2. On `users`, filter only `"student"` roles (`$match`), then project `studentName` (renamed from `name`) and `age` (hide `_id`).
-Q3. On `products`, calculate a `discountedPrice` field that is `90%` of `price` (`{ $multiply: ["$price", 0.9] }`).
+1. On `products`, show only `title`, `category`, and `price` (hide `_id`).
+2. On `users`, filter only `"student"` roles (`$match`), then project `studentName` (renamed from `name`) and `age` (hide `_id`).
+3. On `products`, calculate a `discountedPrice` field that is `90%` of `price` (`{ $multiply: ["$price", 0.9] }`).
 
 <details>
 <summary>Click to see answers</summary>

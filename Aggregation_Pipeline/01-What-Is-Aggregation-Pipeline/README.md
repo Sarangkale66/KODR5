@@ -41,7 +41,7 @@ db.users.find({ city: "Mumbai" })
 
 // Raw Aggregation Pipeline (array of stages)
 db.users.aggregate([
-  { $match: { city: "Mumbai" } }
+  { $match: { city: "Mumbai" } }, 
 ])
 ```
 
