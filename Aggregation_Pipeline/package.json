@@ -1,0 +1,12 @@
+{
+  "name": "mongodb-aggregation-pipeline-bootcamp",
+  "version": "1.0.0",
+  "description": "Beginner-friendly MongoDB Aggregation Pipeline course with MongoDB Compass guides, raw queries, and seed data.",
+  "main": "seed.js",
+  "scripts": {
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.15.0"
+  }
+}
