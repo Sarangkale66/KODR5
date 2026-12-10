@@ -113,7 +113,7 @@ jobs:
           echo "PR Target Branch (Base): ${{ github.base_ref }}"
           echo "PR Source Branch (Head): ${{ github.head_ref }}"
 
-          if [ "${{ github.head_ref }}" != "check" ]; then
+          if [ "${{ github.head_ref }}" != "check" ] && [ "${{ github.base_ref }}" = "main" ]; then
             echo "❌ ERROR: Pull requests into '${{ github.base_ref }}' are only accepted from the 'check' branch!"
             echo "Your PR originates from branch '${{ github.head_ref }}'."
             exit 1
