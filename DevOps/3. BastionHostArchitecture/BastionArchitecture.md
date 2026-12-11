@@ -430,3 +430,15 @@ Agar aap lab practice poori kar chuke hain aur unwanted AWS charges se bachna ch
 1. **VPC Console** ➔ **Security groups**.
 2. Select karein `private-ec2-sg` aur `bastion-host-sg` ➔ **Actions** ➔ **Delete security groups**.
 
+
+# ssh permission commands for powershell
+```
+# Reset any specific permissions
+icacls "prod.pem" /reset
+
+# Grant read-only access to the current logging-in user
+icacls "prod.pem" /grant:r "$($env:USERNAME):R"
+
+# Remove inheritance (removes access for other users/groups)
+icacls "prod.pem" /inheritance:r
+```
