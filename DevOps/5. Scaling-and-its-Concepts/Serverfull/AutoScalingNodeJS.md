@@ -112,7 +112,7 @@ Is guide mein hum **AWS Console (Web UI)** se **Public Subnets** me ek **bare-mi
 5. **Key pair:** Apna existing key pair select karein (ya *Don't include*).
 6. **Network settings (Bahut Zaroori):**
    - **Firewall (security groups):** Select existing ➔ **`nodejs-asg-sg`**.
-   - Expand **Advanced network configuration** ➔ **Auto-assign public IP:** **`Enable`** select karein *(taaki EC2 ko internet mile aur Node.js install ho sake)*.
+   - Expand **Advanced network configuration** ➔ Add network interface ➔  **Auto-assign public IP:** **`Enable`** select karein *(taaki EC2 ko internet mile aur Node.js install ho sake)*.
    - *(Subnet yahan empty chhodein — subnet Step 5 me select karenge).*
 7. **Advanced details:**
    - **Detailed CloudWatch monitoring:** **`Enable`** *(optional, 1-min metrics so scaling triggers in ~3-4 min instead of 15 min)*.
