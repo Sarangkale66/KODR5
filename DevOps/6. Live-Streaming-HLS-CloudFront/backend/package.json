@@ -1,0 +1,19 @@
+{
+  "name": "live-streaming-hls-backend",
+  "version": "1.0.0",
+  "description": "Highly scalable RTMP to HLS live streaming backend with S3 and CloudFront distribution",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.700.0",
+    "chokidar": "^4.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-media-server": "^2.7.2"
+  }
+}
