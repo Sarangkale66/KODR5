@@ -663,7 +663,7 @@ Class me students ko bina frontend ke HLS dikhane ke 3 best tareeke:
 ### 1. Terminal me `curl` se Live `.m3u8` Playlist Dikhayein
 Har 2 second me yeh command run karein (ya `watch -n 2`):
 ```bash
-curl https://<YOUR-CLOUDFRONT-DOMAIN>/hls/demo/index.m3u8
+curl https://d35m7pfo5upsr2.cloudfront.net/hls/demo/index.m3u8
 ```
 Students ko dikhega ki `#EXT-X-MEDIA-SEQUENCE` aur `segment_XXXXX.ts` filenames har 2 second me badal rahe hain!
 
