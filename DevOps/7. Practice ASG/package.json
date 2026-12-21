@@ -1,0 +1,15 @@
+{
+  "name": "ecommerce-asg-practice",
+  "version": "1.0.0",
+  "description": "E-commerce Express app with /health and child_process spawn /stress route for AWS ASG practice",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

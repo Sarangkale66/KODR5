@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KODR Store — Scalable E-Commerce</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    header {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-size: 1.35rem; font-weight: 700; color: #38bdf8; }
+    .meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .host-badge {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: monospace;
+    }
+    .stress-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stress-btn:hover { background: #dc2626; }
+    .cart-pill {
+      background: #22c55e;
+      color: #052e16;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .cart-pill:hover { background: #16a34a; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border-left: 1px solid #334155;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+    .close-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cart-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .drawer-footer {
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .checkout-btn {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-banner {
+      max-width: 1100px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+      color: #fbbf24;
+      font-size: 0.9rem;
+      min-height: 22px;
+    }
+    main {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 180px; object-fit: cover; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .tag {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .title { font-size: 1.05rem; font-weight: 600; }
+    .price-row {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .price { font-size: 1.1rem; font-weight: 700; color: #38bdf8; }
+    .add-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: #0ea5e9; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">KODR Store</div>
+    <div class="meta">
+      <div class="host-badge" id="hostBadge">Host: loading...</div>
+      <button class="stress-btn" onclick="triggerStress()">Simulate Traffic (CPU Stress)</button>
+      <button class="cart-pill" id="cartCount" onclick="toggleCart(true)">Cart (0)</button>
+    </div>
+  </header>
+
+  <div class="status-banner" id="statusBanner"></div>
+  <main id="productsGrid"></main>
+
+  <div class="drawer-backdrop" id="cartDrawer" onclick="if (event.target === this) toggleCart(false)">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Your Cart</h2>
+        <button class="close-btn" onclick="toggleCart(false)">Close</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="drawer-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = "";
+
+    let allProducts = [];
+    const cart = new Map();
+
+    async function loadStore() {
+      const res = await fetch(`${BACKEND_URL}/api/products`);
+      const data = await res.json();
+      allProducts = data.products;
+      document.getElementById("hostBadge").textContent = "Handled by Host: " + data.host;
+
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = allProducts
+        .map(
+          (p) => `
+          <div class="card">
+            <img src="${p.image}" alt="${p.name}" />
+            <div class="card-body">
+              <div class="tag">${p.category} · ${p.badge}</div>
+              <div class="title">${p.name}</div>
+              <div class="price-row">
+                <span class="price">₹${p.price}</span>
+                <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      renderCart();
+    }
+
+    function addToCart(productId) {
+      const product = allProducts.find((p) => p.id === productId);
+      if (!product) return;
+      const existing = cart.get(productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.set(productId, { ...product, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(productId, delta) {
+      const item = cart.get(productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart.delete(productId);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const items = Array.from(cart.values());
+      const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      document.getElementById("cartCount").textContent = `Cart (${totalCount})`;
+      document.getElementById("cartTotal").textContent = `₹${totalPrice}`;
+
+      const listEl = document.getElementById("cartItems");
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="color:#94a3b8;">Your cart is empty. Add some items!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:600;">${item.name}</div>
+              <div style="font-size:0.85rem;color:#38bdf8;">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartDrawer").classList.toggle("open", open);
+    }
+
+    function checkout() {
+      if (cart.size === 0) return;
+      const total = document.getElementById("cartTotal").textContent;
+      cart.clear();
+      renderCart();
+      toggleCart(false);
+      document.getElementById("statusBanner").textContent = `Order placed successfully! (${total})`;
+    }
+
+    async function triggerStress() {
+      const banner = document.getElementById("statusBanner");
+      banner.textContent = "Starting CPU stress on server...";
+      const res = await fetch(`${BACKEND_URL}/stress?seconds=120`);
+      const data = await res.json();
+      banner.textContent = `${data.message} on host ${data.host}`;
+    }
+
+    loadStore();
+  </script>
+</body>
+</html>
