@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-env
+  labels:
+    app: env-demo
+spec:
+  containers:
+    - name: web
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+      env:
+        - name: STUDENT_BATCH
+          value: "KODR5"
+        - name: ENVIRONMENT
+          value: "kind-local"

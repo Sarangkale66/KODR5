@@ -1,0 +1,13 @@
+apiVersion: v1                 # Kubernetes API version (Pod ke liye hamesha v1)
+kind: Pod                      # Hum kya bana rahe hain? (Pod, Deployment, Service...)
+metadata:                      # Resource ki pehchan (Naam aur Tags)
+  name: my-first-pod           # Pod ka naam
+  labels:
+    app: my-web                # Label (baad me Service aur Deployment isi se Pod dhoondte hain)
+    env: learning
+spec:                          # Pod ke andar kya chalega?
+  containers:
+    - name: nginx-container    # Container ka naam
+      image: nginx:alpine      # Docker image (Docker Hub se aayegi)
+      ports:
+        - containerPort: 80    # Container andar kis port par sun raha hai
