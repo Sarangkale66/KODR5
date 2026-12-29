@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+  labels:
+    app: web-app
+spec:
+  replicas: 3                        # Hamesha 3 Pods chalte rehne chahiye!
+  selector:
+    matchLabels:
+      app: web-app                   # Deployment sirf in labels wale Pods ko manage karega
+  template:                          # Naye Pod banane ka blueprint
+    metadata:
+      labels:
+        app: web-app                 # Yeh label selector se EXACT match hona zaroori hai
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.26-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-clusterip
+spec:
+  type: ClusterIP                    # Default type — sirf cluster ke ANDAR se accessible
+  selector:
+    app: web-app                     # Un sabhi Pods ko traffic bhejo jinka label app=web-app hai
+  ports:
+    - port: 80                       # Service ka port (dusre Pods is port par call karenge)
+      targetPort: 80                 # Pod ke andar containerPort

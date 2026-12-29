@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kodr-app-deploy
+  labels:
+    app: kodr-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kodr-app
+  template:
+    metadata:
+      labels:
+        app: kodr-app
+    spec:
+      containers:
+        - name: kodr-app
+          image: kodr-app:v1
+          imagePullPolicy: IfNotPresent   # IMPORTANT for kind! Pehle local loaded image use karo
+          ports:
+            - containerPort: 3000
+          env:
+            - name: APP_VERSION
+              value: "v1"
+          envFrom:
+            - configMapRef:
+                name: app-config          # ConfigMap ki saari keys env vars ban jayengi
+            - secretRef:
+                name: app-secret          # Secret ki saari keys env vars ban jayengi
+          resources:
+            requests:                     # Minimum guaranteed CPU & RAM (Scheduler + HPA ke liye zaroori)
+              cpu: "50m"
+              memory: "64Mi"
+            limits:                       # Maximum cap (ek app poora node crash na kare)
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:                 # Kya app traffic lene ke liye ready hai?
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:                  # Kya app zinda hai? Fail hua toh K8s restart karega!
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10

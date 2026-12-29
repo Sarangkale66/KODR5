@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_TITLE: "KODR5 Cloud Store"
+  APP_ENV: "kind-staging"
+  PORT: "3000"

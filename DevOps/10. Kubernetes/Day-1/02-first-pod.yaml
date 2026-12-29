@@ -3,10 +3,10 @@ kind: Pod                      # Hum kya bana rahe hain? (Pod, Deployment, Servi
 metadata:                      # Resource ki pehchan (Naam aur Tags)
   name: my-first-pod           # Pod ka naam
   labels:
-    app: my-web                # Label (baad me Service aur Deployment isi se Pod dhoondte hain)
+    app: my-web                # Label (ye Ingress me kaam aata hai)
     env: learning
 spec:                          # Pod ke andar kya chalega?
-  containers:
+  containers: 
     - name: nginx-container    # Container ka naam
       image: nginx:alpine      # Docker image (Docker Hub se aayegi)
       ports:

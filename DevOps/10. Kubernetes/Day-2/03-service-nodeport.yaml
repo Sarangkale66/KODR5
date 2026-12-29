@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport
+spec:
+  type: NodePort                     # Browser se access karne ke liye Node par port kholta hai
+  selector:
+    app: web-app
+  ports:
+    - port: 80                       # Cluster ke andar Service port
+      targetPort: 80                 # Container ka port
+      nodePort: 30080                # kind-config ke containerPort: 30080 se match hona chahiye!
