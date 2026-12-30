@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce                  # Ek waqt par ek node se Read/Write (AWS EBS jaisa)
+  storageClassName: standard         # kind me 'standard' default hota hai; AWS EKS me 'gp3' ya 'ebs-sc'
+  resources:
+    requests:
+      storage: 1Gi                   # 1 GB permanent disk space maang rahe hain

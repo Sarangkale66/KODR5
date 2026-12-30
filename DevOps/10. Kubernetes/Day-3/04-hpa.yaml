@@ -1,0 +1,21 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: kodr-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: kodr-app-deploy            # Day 2 wali hamari custom app Deployment
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50     # Agar average CPU 50% (of 50m request) se upar jaye toh scale up karo
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60 # Class demo me fast scale-down dikhane ke liye 60s (default 300s hota hai)

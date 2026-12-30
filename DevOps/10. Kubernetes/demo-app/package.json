@@ -1,0 +1,12 @@
+{
+  "name": "kodr-k8s-demo-app",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lightweight zero-dependency Node.js app for Kubernetes kind labs (ConfigMap, Secret, Probes, Rolling Update, HPA, Ingress)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mongoose": "^9.14.1"
+  }
+}

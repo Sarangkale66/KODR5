@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kodr-ingress
+spec:
+  ingressClassName: nginx            # kind me NGINX Ingress; AWS EKS me 'alb' (AWS Load Balancer Controller)
+  rules:
+    - http:
+        paths:
+          # /api aur /api/... wali sabhi requests hamari Node.js backend app par bhejo
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: kodr-app-service
+                port:
+                  number: 80
+          # Baaki / requests Nginx web frontend par bhejo
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-clusterip
+                port:
+                  number: 80
