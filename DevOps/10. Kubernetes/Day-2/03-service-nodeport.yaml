@@ -7,6 +7,6 @@ spec:
   selector:
     app: web-app
   ports:
-    - port: 80                       # Cluster ke andar Service port
+    - port: 80                      # Cluster ke andar Service port
       targetPort: 80                 # Container ka port
-      nodePort: 30080                # kind-config ke containerPort: 30080 se match hona chahiye!
+      nodePort: 30080            # kind-config ke containerPort: 30080 se match hona chahiye
