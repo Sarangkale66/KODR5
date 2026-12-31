@@ -5,7 +5,7 @@ metadata:
   labels:
     app: web-app
 spec:
-  replicas: 3                       # Hamesha 3 Pods chalte rehne chahiye!
+  replicas: 2                      # Hamesha 3 Pods chalte rehne chahiye!
   selector:
     matchLabels:
       app: web-app                   # Deployment sirf in labels wale Pods ko manage karega

@@ -82,7 +82,7 @@ kubectl get svc
 
 > **Note:** Kyunki `ClusterIP` sirf cluster ke **andar** kaam karta hai (aapke laptop ke browser me `http://web-clusterip` nahi khulega), isliye hum cluster ke andar ek temporary `curl` Pod chalakar test karenge:
 ```powershell
-kubectl run test-curl --rm -it --image=curlimages/curl -- http://web-clusterip
+kubectl run test-curl --rm -it --restart=Never --image=curlimages/curl -- http://web-clusterip
 ```
 **Expected Output:** HTML me `"Welcome to nginx!"` dikhega aur command khatam hote hi `test-curl` Pod apne aap delete ho jayega (`--rm` ki wajah se).
 
